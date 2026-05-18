@@ -2,7 +2,6 @@
 // Apply as a full-screen SpriteBatch draw after rendering the scene to a RenderTarget2D.
 
 #if OPENGL
-  #define SV_POSITION POSITION
   #define PS_SHADERMODEL ps_3_0
   #define MAX_RADIUS 4
 #else
@@ -159,7 +158,7 @@ float4 KuwaharaAnisotropic(float2 uv)
 
 // ─── Main pixel shader ────────────────────────────────────────────────────────
 
-float4 PixelShaderFunction(float4 position : SV_Position, float4 color : COLOR0, float2 texCoord : TEXCOORD0) : COLOR
+float4 PixelShaderFunction(float4 color : COLOR0, float2 texCoord : TEXCOORD0) : COLOR
 {
     float4 result;
 

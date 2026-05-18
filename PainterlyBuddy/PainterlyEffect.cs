@@ -117,6 +117,7 @@ namespace PainterlyBuddy
             _capture?.Dispose();
             _pingPong?.Dispose();
             _spriteBatch?.Dispose();
+            _shader?.Dispose();
             GC.SuppressFinalize(this);
         }
     }
