@@ -12,6 +12,7 @@ namespace PainterlyBuddy
         private Effect _shader;
         private RenderTarget2D _capture;
         private RenderTarget2D _pingPong;
+        private bool _disposed;
 
         public PainterlySettings Settings { get; set; }
 
@@ -34,8 +35,15 @@ namespace PainterlyBuddy
             _pingPong = new RenderTarget2D(_graphics, w, h);
         }
 
+        /// <summary>
+        /// Redirects rendering into an internal capture target. Call before your scene draw calls.
+        /// After <see cref="Apply"/>, output goes to the backbuffer — HUD draws placed after
+        /// <see cref="Apply"/> are unaffected by the filter.
+        /// </summary>
         public void BeginCapture()
         {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+
             if (_capture.Width  != _graphics.Viewport.Width ||
                 _capture.Height != _graphics.Viewport.Height)
             {
@@ -46,10 +54,18 @@ namespace PainterlyBuddy
             _graphics.Clear(Color.Transparent);
         }
 
+        /// <summary>
+        /// Applies the Kuwahara shader and draws the result to the backbuffer.
+        /// When <see cref="PainterlySettings.Passes"/> is 2, the full filter runs twice
+        /// for a compounded effect.
+        /// </summary>
         public void Apply()
         {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+
             var settings = GetEffectiveSettings();
 
+            // Two-pass: run the full Kuwahara filter twice for a compounded painterly effect.
             if (settings.Passes == 2)
             {
                 _graphics.SetRenderTarget(_pingPong);
@@ -96,10 +112,12 @@ namespace PainterlyBuddy
 
         public void Dispose()
         {
+            if (_disposed) return;
+            _disposed = true;
             _capture?.Dispose();
             _pingPong?.Dispose();
             _spriteBatch?.Dispose();
-            _shader?.Dispose();
+            GC.SuppressFinalize(this);
         }
     }
 }
