@@ -5,7 +5,7 @@
     <Version>1.0.0</Version>
     <Title>PainterlyBuddy</Title>
     <Authors>dmanning23</Authors>
-    <description>Add oil-painting post-process effect to MonoGame projects</description>
+    <Description>Add oil-painting post-process effect to MonoGame projects</Description>
     <PackageProjectUrl>https://github.com/dmanning23/PainterlyBuddy</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/dmanning23/PainterlyBuddy</RepositoryUrl>
