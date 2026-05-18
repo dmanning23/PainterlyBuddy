@@ -44,6 +44,8 @@ float CanvasPattern(float2 uv)
 // ─── Standard Kuwahara ────────────────────────────────────────────────────────
 // Divides the neighbourhood into 4 overlapping quadrants (TL, TR, BL, BR).
 // Outputs the mean of the quadrant with the lowest variance.
+// Note: [unroll] is omitted on OpenGL (ps_3_0 has only 32 temp registers;
+// unrolling a 9×9 loop overflows them). Dynamic loops are fine on ps_3_0.
 
 float4 KuwaharaStandard(float2 uv)
 {
@@ -52,10 +54,14 @@ float4 KuwaharaStandard(float2 uv)
     float4 sum2 = 0; float4 sq2 = 0; float n2 = 0;
     float4 sum3 = 0; float4 sq3 = 0; float n3 = 0;
 
+#if !OPENGL
     [unroll]
+#endif
     for (int x = -MAX_RADIUS; x <= MAX_RADIUS; x++)
     {
+#if !OPENGL
         [unroll]
+#endif
         for (int y = -MAX_RADIUS; y <= MAX_RADIUS; y++)
         {
             if (abs(x) > KernelRadius || abs(y) > KernelRadius) continue;
