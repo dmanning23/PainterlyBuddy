@@ -71,6 +71,13 @@ namespace PainterlyBuddy.Tests
         }
 
         [Test]
+        public void Lerp_KernelRadius_InterpolatesContinuously()
+        {
+            var result = PainterlySettings.Lerp(PainterlySettings.Subtle, PainterlySettings.Expressive, 0.5f);
+            Assert.That(result.KernelRadius, Is.EqualTo(4));
+        }
+
+        [Test]
         public void Lerp_Passes_SnapsAtHalf()
         {
             var below = PainterlySettings.Lerp(PainterlySettings.Subtle, PainterlySettings.Expressive, 0.49f);
