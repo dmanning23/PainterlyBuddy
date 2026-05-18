@@ -101,7 +101,7 @@ namespace PainterlyBuddy
             _shader.Parameters["KernelRadius"].SetValue(settings.KernelRadius);
             _shader.Parameters["SaturationBoost"].SetValue(settings.SaturationBoost);
             _shader.Parameters["CanvasStrength"].SetValue(settings.CanvasStrength);
-            _shader.Parameters["Anisotropic"].SetValue(settings.Anisotropic);
+            _shader.Parameters["Anisotropic"]?.SetValue(settings.Anisotropic);
 
             var vp = _graphics.Viewport;
             _spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Opaque,
