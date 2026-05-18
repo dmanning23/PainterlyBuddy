@@ -2,6 +2,7 @@
 // Apply as a full-screen SpriteBatch draw after rendering the scene to a RenderTarget2D.
 
 #if OPENGL
+  #define SV_POSITION POSITION
   #define PS_SHADERMODEL ps_3_0
   #define MAX_RADIUS 4
 #else
@@ -68,15 +69,17 @@ float4 KuwaharaStandard(float2 uv)
         }
     }
 
+    n0 = max(n0, 1); n1 = max(n1, 1); n2 = max(n2, 1); n3 = max(n3, 1);
+
     float4 m0 = sum0 / n0;  float4 v0 = max(sq0 / n0 - m0 * m0, 0);
     float4 m1 = sum1 / n1;  float4 v1 = max(sq1 / n1 - m1 * m1, 0);
     float4 m2 = sum2 / n2;  float4 v2 = max(sq2 / n2 - m2 * m2, 0);
     float4 m3 = sum3 / n3;  float4 v3 = max(sq3 / n3 - m3 * m3, 0);
 
-    float var0 = dot(v0.rgb, 1.0 / 3.0);
-    float var1 = dot(v1.rgb, 1.0 / 3.0);
-    float var2 = dot(v2.rgb, 1.0 / 3.0);
-    float var3 = dot(v3.rgb, 1.0 / 3.0);
+    float var0 = dot(v0.rgb, float3(1.0/3.0, 1.0/3.0, 1.0/3.0));
+    float var1 = dot(v1.rgb, float3(1.0/3.0, 1.0/3.0, 1.0/3.0));
+    float var2 = dot(v2.rgb, float3(1.0/3.0, 1.0/3.0, 1.0/3.0));
+    float var3 = dot(v3.rgb, float3(1.0/3.0, 1.0/3.0, 1.0/3.0));
 
     float4 result = m0; float minVar = var0;
     if (var1 < minVar) { minVar = var1; result = m1; }
@@ -134,10 +137,10 @@ float4 KuwaharaAnisotropic(float2 uv)
     float4 m2 = sum2 / n2;  float4 v2 = max(sq2 / n2 - m2 * m2, 0);
     float4 m3 = sum3 / n3;  float4 v3 = max(sq3 / n3 - m3 * m3, 0);
 
-    float var0 = dot(v0.rgb, 1.0 / 3.0);
-    float var1 = dot(v1.rgb, 1.0 / 3.0);
-    float var2 = dot(v2.rgb, 1.0 / 3.0);
-    float var3 = dot(v3.rgb, 1.0 / 3.0);
+    float var0 = dot(v0.rgb, float3(1.0/3.0, 1.0/3.0, 1.0/3.0));
+    float var1 = dot(v1.rgb, float3(1.0/3.0, 1.0/3.0, 1.0/3.0));
+    float var2 = dot(v2.rgb, float3(1.0/3.0, 1.0/3.0, 1.0/3.0));
+    float var3 = dot(v3.rgb, float3(1.0/3.0, 1.0/3.0, 1.0/3.0));
 
     float4 result = m0; float minVar = var0;
     if (var1 < minVar) { minVar = var1; result = m1; }
@@ -150,7 +153,7 @@ float4 KuwaharaAnisotropic(float2 uv)
 
 // ─── Main pixel shader ────────────────────────────────────────────────────────
 
-float4 PixelShaderFunction(float4 position : SV_Position, float4 color : COLOR0, float2 texCoord : TEXCOORD0) : COLOR0
+float4 PixelShaderFunction(float4 position : SV_Position, float4 color : COLOR0, float2 texCoord : TEXCOORD0) : COLOR
 {
     float4 result;
 
