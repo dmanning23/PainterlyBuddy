@@ -5,10 +5,10 @@
     "version": "0.2.0",
     "configurations": [
       {
-        "name": "C#: BloomComponentExample Debug",
+        "name": "C#: PainterlyBuddyExample Debug",
         "type": "dotnet",
         "request": "launch",
-        "projectPath": "${workspaceFolder}/BloomComponentExample.csproj"
+        "projectPath": "${workspaceFolder}/PainterlyBuddyExample.csproj"
       }
     ],
   }

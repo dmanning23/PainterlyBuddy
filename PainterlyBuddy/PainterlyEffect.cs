@@ -15,6 +15,7 @@ namespace PainterlyBuddy
         private bool _disposed;
 
         public PainterlySettings Settings { get; set; }
+        public float CanvasPixelPeriod { get; set; } = 2.5f;
 
         public PainterlyEffect(GraphicsDevice graphics, ContentManager content)
         {
@@ -101,6 +102,9 @@ namespace PainterlyBuddy
             _shader.Parameters["KernelRadius"].SetValue(settings.KernelRadius);
             _shader.Parameters["SaturationBoost"].SetValue(settings.SaturationBoost);
             _shader.Parameters["CanvasStrength"].SetValue(settings.CanvasStrength);
+            _shader.Parameters["CanvasFrequency"].SetValue(new Vector2(
+                2f * source.Width  / CanvasPixelPeriod,
+                2f * source.Height / CanvasPixelPeriod));
             _shader.Parameters["Anisotropic"]?.SetValue(settings.Anisotropic);
 
             var vp = _graphics.Viewport;

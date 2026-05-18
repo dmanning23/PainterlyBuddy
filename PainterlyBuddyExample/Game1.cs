@@ -2,6 +2,7 @@ using PainterlyBuddy;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System.Collections.Generic;
 
 namespace PainterlyBuddyExample
 {
@@ -9,7 +10,6 @@ namespace PainterlyBuddyExample
     {
         GraphicsDeviceManager _graphics;
         SpriteBatch _spriteBatch;
-        Texture2D _background;
         PainterlyEffect _painterly;
 
         static readonly PainterlySettings[] _presets =
@@ -19,6 +19,10 @@ namespace PainterlyBuddyExample
             PainterlySettings.Expressive,
         };
         int _presetIndex = 0;
+
+        List<Texture2D> BackgroundImages { get; set; } = new List<Texture2D>();
+        int _backgroundIndex = 0;
+
         KeyboardState _prevKeys;
 
         public Game1()
@@ -35,7 +39,10 @@ namespace PainterlyBuddyExample
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             _painterly   = new PainterlyEffect(GraphicsDevice, Content);
             _painterly.Settings = _presets[_presetIndex];
-            _background  = Content.Load<Texture2D>("Braid_screenshot8");
+
+            BackgroundImages.Add(Content.Load<Texture2D>("Braid_screenshot8"));
+            BackgroundImages.Add(Content.Load<Texture2D>("kof"));
+            BackgroundImages.Add(Content.Load<Texture2D>("sf2"));
         }
 
         protected override void Update(GameTime gameTime)
@@ -50,6 +57,10 @@ namespace PainterlyBuddyExample
                 _presetIndex = (_presetIndex + 1) % _presets.Length;
                 _painterly.Settings = _presets[_presetIndex];
             }
+            if (keys.IsKeyDown(Keys.S) && !_prevKeys.IsKeyDown(Keys.S))
+            {
+                _backgroundIndex = (_backgroundIndex + 1) % BackgroundImages.Count;
+            }
 
             _prevKeys = keys;
             base.Update(gameTime);
@@ -60,7 +71,7 @@ namespace PainterlyBuddyExample
             _painterly.BeginCapture();
 
             _spriteBatch.Begin();
-            _spriteBatch.Draw(_background,
+            _spriteBatch.Draw(BackgroundImages[_backgroundIndex],
                 new Rectangle(0, 0,
                     GraphicsDevice.PresentationParameters.BackBufferWidth,
                     GraphicsDevice.PresentationParameters.BackBufferHeight),

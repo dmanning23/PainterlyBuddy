@@ -11,11 +11,12 @@
 
 // ─── Parameters ───────────────────────────────────────────────────────────────
 
-float2 TexelSize;        // (1.0 / viewportWidth, 1.0 / viewportHeight)
-int    KernelRadius;     // runtime radius, capped at MAX_RADIUS from C#
-float  SaturationBoost;  // 1.0 = unchanged, 2.0 = fully saturated
-float  CanvasStrength;   // 0.0 = no texture, 1.0 = full canvas weave
-bool   Anisotropic;      // edge-aware brush direction (DirectX only)
+float2 TexelSize;          // (1.0 / viewportWidth, 1.0 / viewportHeight)
+int    KernelRadius;       // runtime radius, capped at MAX_RADIUS from C#
+float  SaturationBoost;    // 1.0 = unchanged, 2.0 = fully saturated
+float  CanvasStrength;     // 0.0 = no texture, 1.0 = full canvas weave
+float2 CanvasFrequency;    // per-axis frequency computed from CanvasPixelPeriod in C#
+bool   Anisotropic;        // edge-aware brush direction (DirectX only)
 
 sampler TextureSampler : register(s0);
 
@@ -32,11 +33,11 @@ float3 BoostSaturation(float3 rgb, float boost)
     return lerp(float3(gray, gray, gray), rgb, boost);
 }
 
-// Procedural linen/canvas weave. Frequency tuned for 1080p (period ~1-2px).
+// Procedural linen/canvas weave. CanvasFrequency.xy are per-axis so threads are square in pixels.
 float CanvasPattern(float2 uv)
 {
-    float h = sin(uv.y * 800.0 * 3.14159265);
-    float v = sin(uv.x * 800.0 * 3.14159265);
+    float h = sin(uv.y * CanvasFrequency.y * 3.14159265);
+    float v = sin(uv.x * CanvasFrequency.x * 3.14159265);
     return (h * v) * 0.5 + 0.5;
 }
 
