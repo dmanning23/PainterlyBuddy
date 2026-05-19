@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
+using ResolutionBuddy;
 
 namespace PainterlyBuddyExample
 {
@@ -11,6 +12,8 @@ namespace PainterlyBuddyExample
         GraphicsDeviceManager _graphics;
         SpriteBatch _spriteBatch;
         PainterlyEffect _painterly;
+
+        IResolution _resolution;
 
         static readonly PainterlySettings[] _presets =
         {
@@ -32,12 +35,15 @@ namespace PainterlyBuddyExample
                 GraphicsProfile = GraphicsProfile.HiDef
             };
             Content.RootDirectory = "Content";
+
+            _resolution = new ResolutionComponent(this, _graphics, new Point(1280, 720), new Point(1920, 1080), false, false, true);
+
         }
 
         protected override void LoadContent()
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
-            _painterly   = new PainterlyEffect(GraphicsDevice, Content);
+            _painterly = new PainterlyEffect(GraphicsDevice, Content);
             _painterly.Settings = _presets[_presetIndex];
 
             BackgroundImages.Add(Content.Load<Texture2D>("Braid_screenshot8"));

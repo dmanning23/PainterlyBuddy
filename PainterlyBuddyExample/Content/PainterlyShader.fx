@@ -16,6 +16,7 @@ int    KernelRadius;       // runtime radius, capped at MAX_RADIUS from C#
 float  SaturationBoost;    // 1.0 = unchanged, 2.0 = fully saturated
 float  CanvasStrength;     // 0.0 = no texture, 1.0 = full canvas weave
 float2 CanvasFrequency;    // per-axis frequency computed from CanvasPixelPeriod in C#
+bool   FinalPass;          // true only on the last pass — gates saturation and canvas
 bool   Anisotropic;        // edge-aware brush direction (DirectX only)
 
 sampler TextureSampler : register(s0);
@@ -34,11 +35,12 @@ float3 BoostSaturation(float3 rgb, float boost)
 }
 
 // Procedural linen/canvas weave. CanvasFrequency.xy are per-axis so threads are square in pixels.
+// Amplitude 0.15 keeps floor at 0.7 — never goes black at any CanvasStrength.
 float CanvasPattern(float2 uv)
 {
     float h = sin(uv.y * CanvasFrequency.y * 3.14159265);
     float v = sin(uv.x * CanvasFrequency.x * 3.14159265);
-    return (h * v) * 0.5 + 0.5;
+    return (h * v) * 0.15 + 0.85;
 }
 
 // ─── Standard Kuwahara ────────────────────────────────────────────────────────
@@ -172,8 +174,11 @@ float4 PixelShaderFunction(float4 color : COLOR0, float2 texCoord : TEXCOORD0) :
         result = KuwaharaStandard(texCoord);
 #endif
 
-    result.rgb = BoostSaturation(result.rgb, SaturationBoost);
-    result.rgb *= lerp(1.0, CanvasPattern(texCoord), CanvasStrength);
+    if (FinalPass)
+    {
+        result.rgb = BoostSaturation(result.rgb, SaturationBoost);
+        result.rgb *= lerp(1.0, CanvasPattern(texCoord), CanvasStrength);
+    }
 
     return result;
 }

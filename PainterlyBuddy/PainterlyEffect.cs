@@ -66,20 +66,20 @@ namespace PainterlyBuddy
 
             var settings = GetEffectiveSettings();
 
-            // Two-pass: run the full Kuwahara filter twice for a compounded painterly effect.
+            // Two-pass: Kuwahara runs twice; saturation+canvas only on the final pass.
             if (settings.Passes == 2)
             {
                 _graphics.SetRenderTarget(_pingPong);
                 _graphics.Clear(Color.Transparent);
-                ApplyPass(_capture, settings);
+                ApplyPass(_capture, settings, finalPass: false);
 
                 _graphics.SetRenderTarget(null);
-                ApplyPass(_pingPong, settings);
+                ApplyPass(_pingPong, settings, finalPass: true);
             }
             else
             {
                 _graphics.SetRenderTarget(null);
-                ApplyPass(_capture, settings);
+                ApplyPass(_capture, settings, finalPass: true);
             }
         }
 
@@ -95,7 +95,7 @@ namespace PainterlyBuddy
             return s;
         }
 
-        private void ApplyPass(RenderTarget2D source, PainterlySettings settings)
+        private void ApplyPass(RenderTarget2D source, PainterlySettings settings, bool finalPass)
         {
             _shader.Parameters["TexelSize"].SetValue(
                 new Vector2(1f / source.Width, 1f / source.Height));
@@ -105,6 +105,7 @@ namespace PainterlyBuddy
             _shader.Parameters["CanvasFrequency"].SetValue(new Vector2(
                 2f * source.Width  / CanvasPixelPeriod,
                 2f * source.Height / CanvasPixelPeriod));
+            _shader.Parameters["FinalPass"].SetValue(finalPass);
             _shader.Parameters["Anisotropic"]?.SetValue(settings.Anisotropic);
 
             var vp = _graphics.Viewport;
